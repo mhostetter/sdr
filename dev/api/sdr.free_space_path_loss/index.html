@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=849a4532" />
@@ -23342,8 +23342,8 @@ results in a 6 dB increase in the free-space path loss.</p>
 
 <span class="gp">In [6]: </span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">();</span> \
 <span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">fspl</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;Distance (m)&#39;</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;Free-space path loss (dB)&#39;</span><span class="p">);</span>
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Distance (m)'</span><span class="p">);</span> \
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'Free-space path loss (dB)'</span><span class="p">);</span>
 <span class="gp">   ...: </span>
 </code></pre></div>
 </div>
@@ -23372,13 +23372,13 @@ VSAT systems, the total path loss decreases with frequency.</p>
 <span class="gp">In [10]: </span><span class="n">par</span> <span class="o">=</span> <span class="n">sdr</span><span class="o">.</span><span class="n">parabolic_antenna</span><span class="p">(</span><span class="n">freq</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 
 <span class="gp">In [11]: </span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">();</span> \
-<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">fspl</span> <span class="o">-</span> <span class="n">iso</span> <span class="o">-</span> <span class="n">iso</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Isotropic -&gt; Isotropic&quot;</span><span class="p">);</span> \
-<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">fspl</span> <span class="o">-</span> <span class="n">iso</span> <span class="o">-</span> <span class="n">par</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Isotropic -&gt; Parabolic&quot;</span><span class="p">);</span> \
-<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">fspl</span> <span class="o">-</span> <span class="n">par</span> <span class="o">-</span> <span class="n">par</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Parabolic -&gt; Parabolic&quot;</span><span class="p">);</span> \
-<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;Antennas&quot;</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;center right&quot;</span><span class="p">);</span> \
-<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency (GHz), $f$&quot;</span><span class="p">);</span> \
-<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;Path loss (dB)&quot;</span><span class="p">);</span> \
-<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Path loss across center frequency&quot;</span><span class="p">);</span>
+<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">fspl</span> <span class="o">-</span> <span class="n">iso</span> <span class="o">-</span> <span class="n">iso</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Isotropic -&gt; Isotropic"</span><span class="p">);</span> \
+<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">fspl</span> <span class="o">-</span> <span class="n">iso</span> <span class="o">-</span> <span class="n">par</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Isotropic -&gt; Parabolic"</span><span class="p">);</span> \
+<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">freq</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">fspl</span> <span class="o">-</span> <span class="n">par</span> <span class="o">-</span> <span class="n">par</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Parabolic -&gt; Parabolic"</span><span class="p">);</span> \
+<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Antennas"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"center right"</span><span class="p">);</span> \
+<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Frequency (GHz), $f$"</span><span class="p">);</span> \
+<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Path loss (dB)"</span><span class="p">);</span> \
+<span class="gp">   ....: </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Path loss across center frequency"</span><span class="p">);</span>
 <span class="gp">   ....: </span>
 </code></pre></div>
 </div>

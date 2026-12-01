@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=849a4532" />
@@ -23378,9 +23378,9 @@ and intercept 0 dB.</p>
 <span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">snr1</span><span class="p">,</span> <span class="n">sdr</span><span class="o">.</span><span class="n">composite_snr</span><span class="p">(</span><span class="n">snr1</span><span class="p">,</span> <span class="n">snr1</span><span class="p">));</span> \
 <span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">);</span> \
 <span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylim</span><span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Input SNRs (dB), $\gamma_1$ and $\gamma_2$&quot;</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;Composite SNR (dB), $\gamma$&quot;</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Composite SNR of two signals with equal SNRs&quot;</span><span class="p">);</span>
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Input SNRs (dB), $\gamma_1$ and $\gamma_2$"</span><span class="p">);</span> \
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Composite SNR (dB), $\gamma$"</span><span class="p">);</span> \
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Composite SNR of two signals with equal SNRs"</span><span class="p">);</span>
 <span class="gp">   ...: </span>
 </code></pre></div>
 </div>
@@ -23396,12 +23396,12 @@ Right of the knee, the composite SNR is linear with slope 0 and intercept <code 
 <span class="gp">   ...: </span>    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">snr1</span><span class="p">,</span> <span class="n">sdr</span><span class="o">.</span><span class="n">composite_snr</span><span class="p">(</span><span class="n">snr1</span><span class="p">,</span> <span class="n">snr2</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="n">snr2</span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
-<span class="gp">In [6]: </span><span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;SNR of signal 2 (dB), $\gamma_2$&quot;</span><span class="p">);</span> \
+<span class="gp">In [6]: </span><span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"SNR of signal 2 (dB), $\gamma_2$"</span><span class="p">);</span> \
 <span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">);</span> \
 <span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylim</span><span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;SNR of signal 1 (dB), $\gamma_1$&quot;</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;Composite SNR (dB), $\gamma$&quot;</span><span class="p">);</span> \
-<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Composite SNR of two signals with different SNRs&quot;</span><span class="p">);</span>
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"SNR of signal 1 (dB), $\gamma_1$"</span><span class="p">);</span> \
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Composite SNR (dB), $\gamma$"</span><span class="p">);</span> \
+<span class="gp">   ...: </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Composite SNR of two signals with different SNRs"</span><span class="p">);</span>
 <span class="gp">   ...: </span>
 </code></pre></div>
 </div>

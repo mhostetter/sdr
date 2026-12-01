@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=849a4532" />
@@ -23299,56 +23299,56 @@ formatting.</p>
 <div class="code-block-caption highlight"><span class="filename"><span class="caption-text">
 </span>pyproject.toml<a class="headerlink" href="#id1" title="Permalink to this code">¶</a></span></div>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><code><span class="k">[tool.ruff]</span>
-<span class="n">src</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;src&quot;</span><span class="p">]</span>
-<span class="n">extend-include</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;*.ipynb&quot;</span><span class="p">]</span>
-<span class="n">extend-exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;build&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;dist&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;src/sdr/_version.py&quot;</span><span class="p">]</span>
+<span class="n">src</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span>
+<span class="n">extend-include</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"*.ipynb"</span><span class="p">]</span>
+<span class="n">extend-exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"build"</span><span class="p">,</span><span class="w"> </span><span class="s2">"dist"</span><span class="p">,</span><span class="w"> </span><span class="s2">"src/sdr/_version.py"</span><span class="p">]</span>
 <span class="n">line-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">120</span>
 
 <span class="k">[tool.ruff.lint]</span>
-<span class="n">exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;docs/*&quot;</span><span class="p">]</span>
+<span class="n">exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"docs/*"</span><span class="p">]</span>
 <span class="n">select</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="s2">&quot;E&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1"># pycodestyle errors</span>
-<span class="w">    </span><span class="s2">&quot;W&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1"># pycodestyle warnings</span>
-<span class="w">    </span><span class="s2">&quot;F&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1"># pyflakes</span>
-<span class="w">    </span><span class="s2">&quot;UP&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># pyupgrade</span>
-<span class="w">    </span><span class="s2">&quot;B&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1"># flake8-bugbear</span>
-<span class="w">    </span><span class="c1"># &quot;SIM&quot;, # flake8-simplify</span>
-<span class="w">    </span><span class="s2">&quot;DTZ&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># flake8-datetimez</span>
-<span class="w">    </span><span class="s2">&quot;D&quot;</span><span class="p">,</span><span class="w">   </span><span class="c1"># pydocstyle</span>
-<span class="w">    </span><span class="s2">&quot;I&quot;</span><span class="p">,</span><span class="w">   </span><span class="c1"># isort</span>
-<span class="w">    </span><span class="s2">&quot;PL&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1"># pylint</span>
-<span class="w">    </span><span class="s2">&quot;NPY&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># numpy rules</span>
-<span class="w">    </span><span class="c1"># &quot;RUF&quot;, # ruff rules</span>
-<span class="w">    </span><span class="s2">&quot;PERF&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># perflint</span>
+<span class="w">    </span><span class="s2">"E"</span><span class="p">,</span><span class="w">  </span><span class="c1"># pycodestyle errors</span>
+<span class="w">    </span><span class="s2">"W"</span><span class="p">,</span><span class="w">  </span><span class="c1"># pycodestyle warnings</span>
+<span class="w">    </span><span class="s2">"F"</span><span class="p">,</span><span class="w">  </span><span class="c1"># pyflakes</span>
+<span class="w">    </span><span class="s2">"UP"</span><span class="p">,</span><span class="w"> </span><span class="c1"># pyupgrade</span>
+<span class="w">    </span><span class="s2">"B"</span><span class="p">,</span><span class="w">  </span><span class="c1"># flake8-bugbear</span>
+<span class="w">    </span><span class="c1"># "SIM", # flake8-simplify</span>
+<span class="w">    </span><span class="s2">"DTZ"</span><span class="p">,</span><span class="w"> </span><span class="c1"># flake8-datetimez</span>
+<span class="w">    </span><span class="s2">"D"</span><span class="p">,</span><span class="w">   </span><span class="c1"># pydocstyle</span>
+<span class="w">    </span><span class="s2">"I"</span><span class="p">,</span><span class="w">   </span><span class="c1"># isort</span>
+<span class="w">    </span><span class="s2">"PL"</span><span class="p">,</span><span class="w">  </span><span class="c1"># pylint</span>
+<span class="w">    </span><span class="s2">"NPY"</span><span class="p">,</span><span class="w"> </span><span class="c1"># numpy rules</span>
+<span class="w">    </span><span class="c1"># "RUF", # ruff rules</span>
+<span class="w">    </span><span class="s2">"PERF"</span><span class="p">,</span><span class="w"> </span><span class="c1"># perflint</span>
 <span class="p">]</span>
 <span class="n">ignore</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="s2">&quot;D200&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># fits-on-one-line</span>
-<span class="w">    </span><span class="s2">&quot;D205&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># blank-line-after-summary</span>
-<span class="w">    </span><span class="s2">&quot;D212&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># multi-line-summary-first-line</span>
-<span class="w">    </span><span class="s2">&quot;E501&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># line-too-long</span>
-<span class="w">    </span><span class="s2">&quot;E702&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># multiple-statements-on-one-line</span>
-<span class="w">    </span><span class="s2">&quot;E703&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># statement-ends-with-semicolon</span>
-<span class="w">    </span><span class="s2">&quot;E713&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># not-in-test</span>
-<span class="w">    </span><span class="s2">&quot;E714&quot;</span><span class="p">,</span><span class="w">    </span><span class="c1"># not-is-test</span>
-<span class="w">    </span><span class="s2">&quot;PLC0415&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># import-should-be-at-the-top-of-the-file</span>
-<span class="w">    </span><span class="s2">&quot;PLR2004&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># magic-value-comparison</span>
-<span class="w">    </span><span class="s2">&quot;PLR0913&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-arguments</span>
-<span class="w">    </span><span class="s2">&quot;PLR5501&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># collapsible-else-if</span>
-<span class="w">    </span><span class="s2">&quot;PLR0912&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-branches</span>
-<span class="w">    </span><span class="s2">&quot;PLR0915&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-statements</span>
-<span class="w">    </span><span class="s2">&quot;PLW0603&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># global-statement</span>
-<span class="w">    </span><span class="s2">&quot;UP006&quot;</span><span class="p">,</span><span class="w">   </span><span class="c1"># non-pep585-annotation, type[FieldArray] renders wrong in docs</span>
+<span class="w">    </span><span class="s2">"D200"</span><span class="p">,</span><span class="w">    </span><span class="c1"># fits-on-one-line</span>
+<span class="w">    </span><span class="s2">"D205"</span><span class="p">,</span><span class="w">    </span><span class="c1"># blank-line-after-summary</span>
+<span class="w">    </span><span class="s2">"D212"</span><span class="p">,</span><span class="w">    </span><span class="c1"># multi-line-summary-first-line</span>
+<span class="w">    </span><span class="s2">"E501"</span><span class="p">,</span><span class="w">    </span><span class="c1"># line-too-long</span>
+<span class="w">    </span><span class="s2">"E702"</span><span class="p">,</span><span class="w">    </span><span class="c1"># multiple-statements-on-one-line</span>
+<span class="w">    </span><span class="s2">"E703"</span><span class="p">,</span><span class="w">    </span><span class="c1"># statement-ends-with-semicolon</span>
+<span class="w">    </span><span class="s2">"E713"</span><span class="p">,</span><span class="w">    </span><span class="c1"># not-in-test</span>
+<span class="w">    </span><span class="s2">"E714"</span><span class="p">,</span><span class="w">    </span><span class="c1"># not-is-test</span>
+<span class="w">    </span><span class="s2">"PLC0415"</span><span class="p">,</span><span class="w"> </span><span class="c1"># import-should-be-at-the-top-of-the-file</span>
+<span class="w">    </span><span class="s2">"PLR2004"</span><span class="p">,</span><span class="w"> </span><span class="c1"># magic-value-comparison</span>
+<span class="w">    </span><span class="s2">"PLR0913"</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-arguments</span>
+<span class="w">    </span><span class="s2">"PLR5501"</span><span class="p">,</span><span class="w"> </span><span class="c1"># collapsible-else-if</span>
+<span class="w">    </span><span class="s2">"PLR0912"</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-branches</span>
+<span class="w">    </span><span class="s2">"PLR0915"</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-statements</span>
+<span class="w">    </span><span class="s2">"PLW0603"</span><span class="p">,</span><span class="w"> </span><span class="c1"># global-statement</span>
+<span class="w">    </span><span class="s2">"UP006"</span><span class="p">,</span><span class="w">   </span><span class="c1"># non-pep585-annotation, type[FieldArray] renders wrong in docs</span>
 <span class="p">]</span>
 <span class="n">extend-select</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="s2">&quot;D213&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># multi-line-summary-second-line</span>
+<span class="w">    </span><span class="s2">"D213"</span><span class="p">,</span><span class="w"> </span><span class="c1"># multi-line-summary-second-line</span>
 <span class="p">]</span>
 
 <span class="k">[tool.ruff.lint.per-file-ignores]</span>
-<span class="s2">&quot;__init__.py&quot;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;F401&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;F403&quot;</span><span class="p">]</span>
-<span class="s2">&quot;tests/*&quot;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;D&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;D415&quot;</span><span class="p">]</span>
+<span class="s2">"__init__.py"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"F401"</span><span class="p">,</span><span class="w"> </span><span class="s2">"F403"</span><span class="p">]</span>
+<span class="s2">"tests/*"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"D"</span><span class="p">,</span><span class="w"> </span><span class="s2">"D415"</span><span class="p">]</span>
 
 <span class="k">[tool.ruff.lint.pydocstyle]</span>
-<span class="n">convention</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;google&quot;</span>
+<span class="n">convention</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"google"</span>
 </code></pre></div>
 </div>
 </div>
@@ -23372,7 +23372,7 @@ formatting.</p>
 <span class="w">  </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v2.3.0</span>
 <span class="w">  </span><span class="nt">hooks</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check-added-large-files</span>
-<span class="w">    </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&#39;--maxkb=1000&#39;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'--maxkb=1000'</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check-yaml</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check-toml</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">end-of-file-fixer</span>
