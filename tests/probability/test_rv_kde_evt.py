@@ -75,3 +75,11 @@ def test_density_normalization():
 
     mass = quad(rv.pdf, -np.inf, 6)[0] + quad(rv.pdf, 6, rv.support()[1])[0]
     np.testing.assert_allclose(mass, 1, atol=1e-7)
+
+
+def test_small_noise_power_quantiles():
+    samples = np.random.default_rng(42).exponential(size=1000) * 1e-18
+    rv = sdr.rv_kde_evt(samples, threshold=2e-18)
+    q = np.array([0.1, 0.5, 0.75])
+    np.testing.assert_allclose(rv.cdf(rv.ppf(q)), q)
+    np.testing.assert_allclose(rv.sf(rv.isf(1 - q)), 1 - q)

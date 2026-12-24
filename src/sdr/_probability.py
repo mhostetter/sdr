@@ -1151,7 +1151,11 @@ class rv_kde_evt(scipy.stats.rv_continuous):
         self._weight = (1 - self._p) / self._kde.integrate_box_1d(-np.inf, threshold)
         shape, _, scale = scipy.stats.genpareto.fit(excess, floc=0)
         self._tail = scipy.stats.genpareto(shape, loc=threshold, scale=scale)
-        super().__init__(name="rv_kde_evt", b=self._tail.support()[1])
+        # SciPy's numerical PPF uses an absolute tolerance in sample units.
+        # Resolve the KDE even when the observations are tiny linear powers.
+        bandwidth = np.sqrt(self._kde.covariance[0, 0])
+        xtol = max(np.nextafter(0.0, 1.0), min(1e-14, bandwidth * 1e-14))
+        super().__init__(name="rv_kde_evt", b=self._tail.support()[1], xtol=xtol)
 
     def _updated_ctor_param(self):
         # SciPy recreates the distribution when freezing loc and scale.
