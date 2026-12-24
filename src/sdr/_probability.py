@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 import numpy.typing as npt
 import scipy.special
+import scipy.stats
 
 from ._helper import convert_output, export, verify_arraylike, verify_scalar
 
@@ -1086,6 +1087,118 @@ def max_iid_rvs(
     z -= dz / 2
 
     return scipy.stats.rv_histogram((f_Z, z))
+
+
+@export
+class rv_kde_evt(scipy.stats.rv_continuous):
+    r"""
+    Estimates a continuous distribution using Gaussian kernel density estimation and extreme value theory.
+
+    Arguments:
+        samples: One-dimensional real observations.
+        threshold: Upper-tail threshold $u$. Each side needs at least two distinct observations.
+        bw_method: Bandwidth selection method passed to :class:`scipy.stats.gaussian_kde`.
+
+    Notes:
+        Let $p$ be the fraction of observations strictly above $u$. Fit a Gaussian KDE with CDF $K$
+        to observations at or below $u$, and a generalized Pareto distribution with CDF $G$ and
+        fixed location zero to the excesses above $u$. The fitted CDF is
+
+        .. math::
+
+            F(x) = \begin{cases}
+                (1-p) K(x) / K(u), & x \le u, \\
+                1-p + p G(x-u), & x > u.
+            \end{cases}
+
+        The CDF is continuous at the threshold, but the density can jump. Choose a threshold high
+        enough for the tail approximation while retaining enough excesses for a reliable fit.
+        Use `sf()` and `isf()` directly for small exceedance probabilities.
+
+    Examples:
+        Estimate the probability of exceeding a level of 5 for unit-mean exponential noise power.
+        Compare the estimate with the exact probability $e^{-5}$.
+
+        .. ipython:: python
+
+            rng = np.random.default_rng(42)
+            x = rng.exponential(size=10000)
+            X = sdr.rv_kde_evt(x, threshold=2.0)
+            X.sf(5.0), np.exp(-5.0)
+
+    Group:
+        probability
+    """
+
+    def __init__(self, samples: npt.ArrayLike, threshold: float, bw_method=None):
+        samples = verify_arraylike(samples, float=True, ndim=1).astype(float)
+        verify_scalar(threshold, float=True)
+        if not np.isfinite(threshold) or not np.all(np.isfinite(samples)):
+            raise ValueError("Samples and threshold must be finite.")
+
+        body = samples[samples <= threshold]
+        excess = samples[samples > threshold] - threshold
+        if body.size < 2 or np.ptp(body) == 0:
+            raise ValueError("At least two distinct samples at or below the threshold are required.")
+        if excess.size < 2 or np.ptp(excess) == 0:
+            raise ValueError("At least two distinct samples above the threshold are required.")
+
+        self._samples = samples
+        self._bw_method = bw_method
+        self._threshold = threshold
+        self._p = excess.size / samples.size
+        self._kde = scipy.stats.gaussian_kde(body, bw_method=bw_method)
+        self._weight = (1 - self._p) / self._kde.integrate_box_1d(-np.inf, threshold)
+        shape, _, scale = scipy.stats.genpareto.fit(excess, floc=0)
+        self._tail = scipy.stats.genpareto(shape, loc=threshold, scale=scale)
+        # SciPy's numerical PPF uses an absolute tolerance in sample units.
+        # Resolve the KDE even when the observations are tiny linear powers.
+        bandwidth = np.sqrt(self._kde.covariance[0, 0])
+        xtol = max(np.nextafter(0.0, 1.0), min(1e-14, bandwidth * 1e-14))
+        super().__init__(name="rv_kde_evt", b=self._tail.support()[1], xtol=xtol)
+
+    def _updated_ctor_param(self):
+        # SciPy recreates the distribution when freezing loc and scale.
+        return dict(samples=self._samples, threshold=self._threshold, bw_method=self._bw_method)
+
+    def _rvs(self, size=None, random_state=None):
+        # At least half of each Gaussian kernel lies below the threshold.
+        # Rejection sampling avoids numerically inverting the KDE for every draw.
+        values = np.empty(size)
+        tail = random_state.uniform(size=size) < self._p
+        values[tail] = self._tail.rvs(size=np.count_nonzero(tail), random_state=random_state)
+        pending = np.flatnonzero(~tail)
+        while pending.size:
+            draws = self._kde.resample(pending.size, seed=random_state)[0]
+            values.flat[pending] = draws
+            pending = pending[draws > self._threshold]
+        return values
+
+    def _pdf(self, x):
+        return np.piecewise(
+            x,
+            [x <= self._threshold],
+            [lambda t: self._weight * self._kde(t), lambda t: self._p * self._tail.pdf(t)],
+        )
+
+    def _body_cdf(self, x):
+        return self._weight * np.array([self._kde.integrate_box_1d(-np.inf, t) for t in x])
+
+    def _cdf(self, x):
+        return np.piecewise(x, [x <= self._threshold], [self._body_cdf, lambda t: 1 - self._p * self._tail.sf(t)])
+
+    def _sf(self, x):
+        return np.piecewise(
+            x, [x < self._threshold], [lambda t: 1 - self._body_cdf(t), lambda t: self._p * self._tail.sf(t)]
+        )
+
+    def _ppf(self, q):
+        return np.piecewise(
+            q, [q < 1 - self._p], [super()._ppf, lambda t: self._tail.isf(np.minimum((1 - t) / self._p, 1.0))]
+        )
+
+    def _isf(self, q):
+        return np.piecewise(q, [q <= self._p], [lambda t: self._tail.isf(t / self._p), lambda t: self.ppf(1 - t)])
 
 
 def _x_range(X: scipy.stats.rv_continuous, p: float) -> tuple[float, float]:
