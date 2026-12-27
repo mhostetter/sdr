@@ -7,6 +7,52 @@ from typing_extensions import Literal
 import sdr
 
 
+@pytest.mark.parametrize(
+    ("order", "lookahead", "weights"),
+    [
+        (1, 0, np.array([3, 1]) / 4),
+        (2, 1, np.array([-3, 30, 5]) / 32),
+        (3, 1, np.array([-7, 105, 35, -5]) / 128),
+    ],
+)
+def test_quarter_sample_delay(order, lookahead, weights):
+    # Lagrange weights at a delay of 1/4, in chronological impulse-response order.
+    farrow = sdr.FarrowFractionalDelay(order)
+    x = np.zeros(9)
+    x[4] = 1
+    expected = np.zeros_like(x)
+    expected[4 : 4 + weights.size] = weights
+
+    assert farrow.lookahead == lookahead
+    assert farrow.delay == lookahead
+    np.testing.assert_allclose(farrow(x, mu=0.25, mode="full"), expected, atol=1e-14)
+    np.testing.assert_allclose(farrow(x, mu=0.25, mode="rate"), expected[lookahead:], atol=1e-14)
+
+
+@pytest.mark.parametrize("order", [1, 2, 3, 4, 5])
+def test_delay_at_basepoints(order):
+    farrow = sdr.FarrowFractionalDelay(order)
+    x = (1 + 2j) * np.arange(12)
+    m = np.array([3, 4, 4, 6, 8])
+    mu = np.array([0, 0.25, 0.75, 1, 0.5])
+
+    np.testing.assert_allclose(farrow(x, m, mu), (1 + 2j) * (m - mu))
+    np.testing.assert_allclose(farrow(x, m), x[m])
+
+
+def test_streaming_lookahead():
+    farrow = sdr.FarrowFractionalDelay(3, streaming=True)
+    x = np.arange(8, dtype=float)
+    mu = np.array([0, 1, 0.25, 0.75, 0.5, 1, 0, 0.25])
+
+    # Each output uses the delay requested with its basepoint, not the next block's delay.
+    assert farrow(x[:1], mu=mu[:1]).size == 0
+    np.testing.assert_allclose(farrow(x[1:5], mu=mu[1:5]), x[:4] - mu[:4], atol=1e-14)
+    np.testing.assert_allclose(farrow(x[5:], mu=mu[5:]), x[4:7] - mu[4:7])
+    farrow.reset()
+    np.testing.assert_allclose(farrow(x, mu=1), np.r_[0, x[:-2]], atol=1e-14)
+
+
 def test_linear_lagrange_polys():
     """
     MATLAB:
