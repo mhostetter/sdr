@@ -7,6 +7,26 @@ from typing_extensions import Literal
 import sdr
 
 
+@pytest.mark.parametrize(("order", "delay"), [(1, 1), (2, 1), (3, 2), (4, 2)])
+def test_forward_sample_times(order, delay):
+    # Unlike a fractional delay, resampling advances from the left endpoint of each interval.
+    farrow = sdr.FarrowResampler(order)
+    x = np.arange(12, dtype=float) ** order
+    rate = 2
+    t = np.arange((x.size - delay) * rate) / rate
+    start = (order // 2) * rate  # Skip windows containing the initial zero padding.
+
+    assert farrow.delay == delay
+    assert farrow.lookahead == order // 2
+    y = farrow(x, rate)
+    np.testing.assert_allclose(y[start:], t[start:] ** order)
+    y_full = farrow(x, rate, mode="full")
+    np.testing.assert_allclose(y_full[delay * rate :], y)
+    y_clocked, n_inputs = farrow.clock_outputs(x, rate, 11)
+    assert n_inputs == 6 + delay
+    np.testing.assert_allclose(y_clocked, y[:11])
+
+
 def test_linear_lagrange_polys():
     """
     MATLAB:

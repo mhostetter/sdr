@@ -19,42 +19,31 @@ class FarrowFractionalDelay:
     r"""
     Implements a piecewise polynomial Farrow fractional delay filter.
 
-    Consider the series of input samples $x[n-D], \ldots, x[n], \ldots, x[n+p-D]$. The goal is to interpolate the
-    value of $x(t)$ at the time $t = n + \mu$. The Lagrange polynomial interpolation is computed as
+    For a delay of $\mu$ samples, interpolate $x[n - \mu]$ using a polynomial of degree $p$. The interpolation
+    window contains $p - D$ past samples, the current sample, and $D = \lfloor p / 2 \rfloor$ future samples.
+    For example, a cubic filter uses $x[n-2], x[n-1], x[n], x[n+1]$.
 
-    $$x[n + \mu] = \sum_{k=0}^{p} x[n + k - D] \cdot \ell_k(\mu) ,$$
+    $$x[n - \mu] \approx \sum_{k=0}^{p} x[n + D - k] \cdot \ell_k(\mu) ,$$
 
-    where $D$ is the delay offset (usually so the center tap is at zero) and $\ell_k(\mu)$ is the Lagrange basis
-    polynomial corresponding to tap $k$. Note that $\ell_k(\mu)$ is independent of the data and only depends on the
-    fractional shift $\mu$.
+    where $\ell_k(\mu)$ is the Lagrange basis polynomial for the delay $k - D$,
 
-    The $k$-th Lagrange basis polynomial is defined as
+    $$\ell_k(\mu) = \prod_{\substack{j=0 \\ j \ne k}}^{p} \frac{\mu - (j - D)}{k - j} .$$
 
-    $$\ell_k(\mu) = \prod_{\substack{j=0 \\ j \ne k}}^{p} \frac{\mu - j}{k - j} ,$$
+    Each polynomial is 1 at its own node and 0 at all other nodes. For $\mu = 0$ the filter selects $x[n]$,
+    and for $\mu = 1$ it selects $x[n-1]$.
 
-    which is a polynomial of degree $p$ in $\mu$. The Lagrange basis polynomials are 1 at $\mu = k$ and 0 at
-    $\mu = j$ for $j \ne k$.
+    The Farrow structure groups the coefficients $\ell_{k,m}$ of $\mu^m$ into fixed FIR filters
 
-    It is often desirable to change $\mu$ on the fly, which means that the Lagrange basis polynomials must be
-    recomputed for each new value of $\mu$. Instead, the Farrow structure selects the coefficients of each
-    Lagrange basis polynomial for a given degree of $\mu$ and forms it into a correlator
+    $$h_m[k] = \ell_{k,m}, \quad k = 0, \ldots, p .$$
 
-    $$h_m[n] = \{\ell_{0,m}, \ell_{1,m}, \ldots, \ell_{p,m}\} ,$$
+    The output of each filter, aligned to the basepoint $n$, is
 
-    where $h_m[n]$ is the $m$-th correlator and $\ell_{k,m}$ is the coefficient of $\mu^m$ in the $k$-th Lagrange
-    basis polynomial.
+    $$z_m[n] = (x * h_m)[n + D] = \sum_{k=0}^{p} x[n + D - k] \cdot \ell_{k,m} .$$
 
-    The output of the $m$-th correlator is
+    The delay can then vary from sample to sample without changing the FIR filters. The interpolated value
+    is evaluated using Horner's method.
 
-    $$z_m[n] = x[n] \star h_m[n] = \sum_{k=0}^{p} x[n + k - D] \cdot \ell_{k,m} .$$
-
-    The Farrow structure allows the interpolation calculation to be reorganized as
-
-    $$x[n + \mu] = \sum_{k=0}^{p} x[n + k - D] \cdot \ell_k(\mu) = \sum_{k=0}^{p} z_m[n] \cdot \mu^k .$$
-
-    which can be efficiently computed using Horner's method.
-
-    $$x[n + \mu] = \sum_{k=0}^{p} z_m[k] \cdot \mu^k = z_0[n] + \mu \cdot (z_1[n] + \mu \cdot (z_2[n] + \ldots)) .$$
+    $$\sum_{m=0}^{p} z_m[n] \cdot \mu^m = z_0[n] + \mu \cdot (z_1[n] + \mu \cdot (z_2[n] + \ldots)) .$$
 
     References:
         - Michael Rice, *Digital Communications: A Discrete Time Approach*, Section 8.4.2.
@@ -75,25 +64,25 @@ class FarrowFractionalDelay:
                 y = np.poly1d(farrow.lagrange_polys[i])(mu)
                 sdr.plot.time_domain(mu, y, label=rf"$\ell_{i}(\mu)$");
             @savefig sdr_FarrowFractionalDelay_1.svg
-            plt.xlabel("Fractional sample delay, $\mu$"); \
+            plt.xlabel(r"Fractional sample delay, $\mu$"); \
             plt.title("3rd order Lagrange basis polynomials");
 
-        Suppose a signal $x[n]$ is to be interpolated. The interpolated signal $y[n]$ is calculated by evaluating
-        the Lagrange interpolating polynomial at the fractional sample delay $\mu$ and scaling by the input signal
-        $x[n]$.
+        Interpolate four consecutive samples as a function of the delay $\mu$. Increasing the delay moves
+        backwards through the input samples.
 
         .. ipython:: python
 
             x = np.array([1, 3, 2, 0])
 
             y = 0;
-            for i in range(0, farrow.order + 1):
-                y += x[i] * np.poly1d(farrow.lagrange_polys[i])(mu)
+            for i, sample in enumerate(x[::-1]):
+                y += sample * np.poly1d(farrow.lagrange_polys[i])(mu)
 
             @savefig sdr_FarrowFractionalDelay_2.svg
             plt.figure(); \
-            sdr.plot.time_domain(x, offset=-farrow.lookahead, marker=".", linestyle="none", label="Input"); \
+            sdr.plot.time_domain(x[::-1], offset=-farrow.lookahead, marker=".", linestyle="none", label="Input"); \
             sdr.plot.time_domain(mu, y, label="Interpolated"); \
+            plt.xlabel(r"Fractional sample delay, $\mu$"); \
             plt.title("3rd order Lagrange interpolation");
 
         Compare fractional sample delays for various order Farrow fractional delay filters.
@@ -111,7 +100,7 @@ class FarrowFractionalDelay:
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(1)(x, mu=mu), label="Farrow 1"); \
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(2)(x, mu=mu), label="Farrow 2"); \
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(3)(x, mu=mu), label="Farrow 3"); \
-            plt.title(f"Fractional advance {mu} samples");
+            plt.title(f"Fractional delay {mu} samples");
 
             @savefig sdr_FarrowFractionalDelay_4.svg
             mu = 0.5; \
@@ -120,7 +109,7 @@ class FarrowFractionalDelay:
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(1)(x, mu=mu), label="Farrow 1"); \
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(2)(x, mu=mu), label="Farrow 2"); \
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(3)(x, mu=mu), label="Farrow 3"); \
-            plt.title(f"Fractional advance {mu} samples");
+            plt.title(f"Fractional delay {mu} samples");
 
             @savefig sdr_FarrowFractionalDelay_5.svg
             mu = 1; \
@@ -129,11 +118,13 @@ class FarrowFractionalDelay:
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(1)(x, mu=mu), label="Farrow 1"); \
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(2)(x, mu=mu), label="Farrow 2"); \
             sdr.plot.time_domain(sdr.FarrowFractionalDelay(3)(x, mu=mu), label="Farrow 3"); \
-            plt.title(f"Fractional advance {mu} samples");
+            plt.title(f"Fractional delay {mu} samples");
 
     Group:
         dsp-arbitrary-resampling
     """
+
+    _advance = False
 
     def __init__(self, order: int, alpha: float = 0.5, streaming: bool = False):
         r"""
@@ -158,7 +149,8 @@ class FarrowFractionalDelay:
         self._state: npt.NDArray  # FIR filter state. Will be updated in reset().
 
         self._lookahead, self._lagrange_polys, self._taps = _compute_lagrange_basis(self._order)
-        self._delay = self._taps.shape[1] - self._lookahead - 1  # The number of samples needed before the current input
+        # Reversing the interpolation window exchanges past and future samples for odd orders.
+        self._delay = self.order - self.lookahead if self._advance else self.lookahead
         self._n_extra = 1  # Save one extra sample in the state than necessary
 
         self.reset()
@@ -175,32 +167,26 @@ class FarrowFractionalDelay:
         mode: Literal["rate", "full"] = "rate",
     ) -> npt.NDArray:
         r"""
-        Applies the fractional sample advance $\mu(k)$ to the input signal $x[n]$ at the given basepoint sample
-        indices $m(k)$.
+        Applies the fractional sample delay $\mu(k)$ at the basepoint sample indices $m(k)$.
 
-        $$y[k] = x((m(k) + \mu(k)) T_s) = x[m(k) + \mu(k)]$$
+        $$y[k] = x((m(k) - \mu(k)) T_s) = x[m(k) - \mu(k)]$$
 
         Arguments:
             x: The input signal $x[n] = x(n T_s)$.
-            m: The basepoint sample indices $m(k)$, which are the integer sample indices of the input signal.
-            mu: The fractional sample indices $0 \le \mu(k) \le 1$, which is the fractional sample advance of the
-                input signal at input sample $m(k)$.
+            m: The integer basepoint sample indices $m(k)$. By default, use each input sample in turn.
+            mu: The fractional sample delays $0 \le \mu(k) \le 1$. A scalar applies the same delay at every
+                basepoint. The default is zero.
             mode: The convolution mode.
 
-                - `"rate"`: The output signal $y[k]$ is aligned with the input signal, such that $y[0] = x[0 + \mu]$.
+                - `"rate"`: Compensate for the FIR filter delay $D$, so the output at basepoint $m$ estimates
+                  $x[m - \mu]$. Only basepoints with $D$ available future samples are returned. In streaming
+                  mode, the remaining basepoints and their delays are saved for the next call.
 
-                  In non-streaming mode, $L - D$ output samples are produced. In streaming mode, the first call returns
-                  $L - D$ output samples, where $L$ is the length of the basepoint and fractional sample indices.
-                  On subsequent calls, $L$ output samples are produced.
-
-                - `"full"`: The full convolution is performed, and the filter delay $D$ is observed, such that
-                  $y[D] = x[0 + \mu]$.
-
-                  In non-streaming mode, $L$ output samples are produced. In streaming mode, each call returns $L$
-                  output samples.
+                - `"full"`: Include the FIR filter delay $D$, so the output at basepoint $m$ estimates
+                  $x[m - D - \mu]$. One output is produced per requested basepoint.
 
         Returns:
-            The resampled signal $y[k]$.
+            The delayed signal $y[k]$.
 
         Examples:
             See the :ref:`farrow-arbitrary-resampler` example.
@@ -219,7 +205,7 @@ class FarrowFractionalDelay:
 
         if mu is None:
             # If not provided, do not delay the input samples
-            mu = np.zeros_like(x, dtype=float)
+            mu = np.zeros_like(m, dtype=float)
         else:
             mu = verify_arraylike(mu, float=True, inclusive_min=0, inclusive_max=1, atleast_1d=True, ndim=1)
 
@@ -227,14 +213,17 @@ class FarrowFractionalDelay:
         # should error if the sizes are not broadcast-able.
         m, mu = np.broadcast_arrays(m, mu)
 
-        # Prepend the pervious state (zeros initially)
+        # Prepend the previous state (zeros initially)
         x_pad = np.concatenate((self._state, x))
         m = np.concatenate((self._m_state, m))
         mu = np.concatenate((self._mu_state, mu))
 
+        # For a basis node at k - lookahead, convolution samples x[m - (k - lookahead)].
+        # The resampler advances from m instead, so it uses the same taps in correlation order.
+        filter_func = scipy.signal.correlate if self._advance else scipy.signal.convolve
         z = []
         for i in range(self.order + 1):
-            zi = scipy.signal.correlate(x_pad, self._taps[i, :], mode="valid")
+            zi = filter_func(x_pad, self._taps[i, :], mode="valid")
             z.append(zi)
 
         m += self._n_extra
@@ -244,14 +233,7 @@ class FarrowFractionalDelay:
         last_m = x_pad.size - (self._taps.shape[1] - 1)
 
         if self.streaming:
-            # If in streaming mode, we will repeatedly call this function. A valid output correlates with some
-            # previous inputs and some future inputs. Once we added the delay, some of the m values will be
-            # outside the valid correlation zone. They correspond to correlation outputs with some zeros inputs
-            # (from the "full" convolution). We need to only consider the valid m values during this call and
-            # save the rest for the next call.
-
-            # Save the m values needed to be processed next call. We also subtract from the m values so that
-            # the state is in [-delay, 0) range.
+            # Defer basepoints that need future inputs, relative to the start of the next block.
             self._m_state = m[m >= last_m] - x.size - self.delay - self._n_extra
             self._mu_state = mu[m >= last_m]
 
@@ -361,7 +343,7 @@ class FarrowFractionalDelay:
         r"""
         The Farrow filter taps.
 
-        The taps are in the form of a 2D array with rows $\{h_0[n], h_1[n], \ldots, h_p[n]\}$, where $h_k[n]$ is the
+        The taps are in the form of a 2D array with rows $\{h_p[n], h_{p-1}[n], \ldots, h_0[n]\}$, where $h_k[n]$ is the
         $k$-th FIR filter corresponding to $\mu^k$.
 
         Examples:
@@ -385,7 +367,9 @@ class FarrowFractionalDelay:
     @property
     def lookahead(self) -> int:
         r"""
-        The number of samples needed before the current input sample.
+        The number of negative nodes in the Lagrange basis, $\lfloor p / 2 \rfloor$.
+
+        These correspond to future inputs for a fractional delay and past inputs for a resampler.
 
         Examples:
             See the :ref:`farrow-arbitrary-resampler` example.
@@ -406,10 +390,9 @@ class FarrowResampler(FarrowFractionalDelay):
         $r$ is defined as the ratio of the output sample rate to the input sample rate. The resampling rate is used
         to compute the basepoint sample indices $m(k)$ and the fractional sample advance $\mu(k)$.
 
-        $$\mu(k + 1) = \mu(k) + \frac{1}{r}$$
-
-        If $\mu(k + 1) > 1$, then the basepoint sample index $m(k + 1) = m(k) + 1$ and $\mu(k + 1) = \mu(k + 1) - 1$.
-        Otherwise, the basepoint sample index $m(k + 1) = m(k)$.
+        For a constant rate, $m(k) = \lfloor k / r \rfloor$ and $\mu(k) = k / r - m(k)$. The resampler
+        evaluates $x[m(k) + \mu(k)]$, not $x[m(k) - \mu(k)]$. It therefore correlates with the same Farrow
+        taps instead of convolving with them. This requires $\lceil p / 2 \rceil$ future input samples.
 
     References:
         - Michael Rice, *Digital Communications: A Discrete Time Approach*, Section 8.4.2.
@@ -526,6 +509,8 @@ class FarrowResampler(FarrowFractionalDelay):
         dsp-arbitrary-resampling
     """
 
+    _advance = True
+
     def __init__(self, order: int, alpha: float = 0.5, streaming: bool = False):
         r"""
         Creates a new Farrow arbitrary resampler.
@@ -569,7 +554,7 @@ class FarrowResampler(FarrowFractionalDelay):
                   produced.
 
                 - `"full"`: The full convolution is performed, and the filter delay $D$ is observed, such that
-                  $y[n] = x[(n - D) / r]$.
+                  $y[n] = x[n / r - D]$.
 
                   In non-streaming mode, $L \cdot r$ output samples are produced. In streaming mode, each call returns
                   $L \cdot r$ output samples.
@@ -624,7 +609,7 @@ class FarrowResampler(FarrowFractionalDelay):
 
                 - `"rate"`: The output signal $y[k]$ is aligned with the input signal, such that $y[n] = x[n / r]$.
                 - `"full"`: The full convolution is performed, and the filter delay $D$ is observed, such that
-                  $y[n] = x[(n - D) / r]$.
+                  $y[n] = x[n / r - D]$.
 
         Returns:
             - The resampled signal $y[n]$.
@@ -704,8 +689,7 @@ def _compute_lagrange_basis(order: int) -> tuple[int, npt.NDArray, npt.NDArray]:
     """
     Computes the Lagrange basis polynomials for the Farrow filter.
     """
-    # Support points (e.g., for 4-tap Lagrange interpolation centered at x = 0)
-    # Indices for x[n-1], x[n], x[n+1], x[n+2]
+    # These nodes represent delays for the fractional delay filter and advances for the resampler.
     lookahead = order // 2
     x_points = np.arange(order + 1) - lookahead
 
