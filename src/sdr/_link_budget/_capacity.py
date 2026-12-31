@@ -265,7 +265,7 @@ def biawgn_capacity(snr: npt.ArrayLike) -> npt.NDArray[np.float64]:
             plt.plot(snr, C_ub, linestyle="--", label="$C_{ub}$"); \
             plt.plot(snr, C, label="$C$"); \
             plt.legend(); \
-            plt.xlabel("Signal-to-noise ratio (dB), $A^2/\sigma^2$"); \
+            plt.xlabel(r"Signal-to-noise ratio (dB), $A^2/\sigma^2$"); \
             plt.ylabel("Capacity (bits/1D), $C$"); \
             plt.title("Capacity of the BI-AWGN Channel");
 
@@ -281,7 +281,7 @@ def biawgn_capacity(snr: npt.ArrayLike) -> npt.NDArray[np.float64]:
             plt.plot(snr, C_hard, label="BSC (hard)"); \
             plt.plot(snr, C_soft, label="BI-AWGN (soft)"); \
             plt.legend(); \
-            plt.xlabel("Signal-to-noise ratio (dB), $A^2/\sigma^2$"); \
+            plt.xlabel(r"Signal-to-noise ratio (dB), $A^2/\sigma^2$"); \
             plt.ylabel("Capacity (bits/1D), $C$"); \
             plt.title("Capacity of the BSC (hard-decision) and BI-AWGN (soft-decision) Channels");
 

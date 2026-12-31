@@ -56,7 +56,7 @@ def composite_snr(snr1: npt.ArrayLike, snr2: npt.ArrayLike) -> npt.NDArray[np.fl
             plt.plot(snr1, sdr.composite_snr(snr1, snr1)); \
             plt.xlim(-60, 60); \
             plt.ylim(-60, 60); \
-            plt.xlabel("Input SNRs (dB), $\gamma_1$ and $\gamma_2$"); \
+            plt.xlabel(r"Input SNRs (dB), $\gamma_1$ and $\gamma_2$"); \
             plt.ylabel(r"Composite SNR (dB), $\gamma$"); \
             plt.title("Composite SNR of two signals with equal SNRs");
 
@@ -72,10 +72,10 @@ def composite_snr(snr1: npt.ArrayLike, snr2: npt.ArrayLike) -> npt.NDArray[np.fl
             for snr2 in np.arange(-40, 40 + 10, 10):
                 plt.plot(snr1, sdr.composite_snr(snr1, snr2), label=snr2)
             @savefig sdr_composite_snr_2.svg
-            plt.legend(title="SNR of signal 2 (dB), $\gamma_2$"); \
+            plt.legend(title=r"SNR of signal 2 (dB), $\gamma_2$"); \
             plt.xlim(-60, 60); \
             plt.ylim(-60, 60); \
-            plt.xlabel("SNR of signal 1 (dB), $\gamma_1$"); \
+            plt.xlabel(r"SNR of signal 1 (dB), $\gamma_1$"); \
             plt.ylabel(r"Composite SNR (dB), $\gamma$"); \
             plt.title("Composite SNR of two signals with different SNRs");
 

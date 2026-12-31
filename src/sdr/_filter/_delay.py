@@ -143,7 +143,7 @@ class FractionalDelay(FIR):
             plt.figure();
             for delay in np.arange(0.1, 1, 0.1):
                 fir = sdr.FractionalDelay(8, delay)
-                sdr.plot.magnitude_response(fir, label=f"$\Delta n = {delay:0.1f}$")
+                sdr.plot.magnitude_response(fir, label=rf"$\Delta n = {delay:0.1f}$")
             @savefig sdr_FractionalDelay_2.svg
             plt.ylim(-10, 1); \
             plt.legend(loc="lower left");
@@ -157,7 +157,7 @@ class FractionalDelay(FIR):
             plt.figure();
             for delay in np.arange(0.1, 1, 0.1):
                 fir = sdr.FractionalDelay(8, delay)
-                sdr.plot.group_delay(fir, label=f"$\Delta n = {delay:0.1f}$")
+                sdr.plot.group_delay(fir, label=rf"$\Delta n = {delay:0.1f}$")
             @savefig sdr_FractionalDelay_3.svg
             plt.legend(loc="lower left");
 

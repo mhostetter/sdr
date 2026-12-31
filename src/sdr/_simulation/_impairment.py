@@ -86,7 +86,7 @@ def awgn(
             plt.figure(); \
             sdr.plot.constellation(x, label="$x[n]$", zorder=2); \
             sdr.plot.constellation(y, label="$y[n]$", zorder=1); \
-            plt.title(f"QPSK constellations for $x[n]$ with $\infty$ dB $E_s/N_0$\nand $y[n]$ with 10 dB $E_s/N_0$");
+            plt.title(f"QPSK constellations for $x[n]$ with $\\infty$ dB $E_s/N_0$\nand $y[n]$ with 10 dB $E_s/N_0$");
 
     Group:
         simulation-impairments
