@@ -81,11 +81,6 @@
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
       
-        
-        <a href="#examples" class="md-skip">
-          Skip to content
-        </a>
-      
     </div>
     <div data-md-component="announce">
       
@@ -11023,21 +11018,6 @@ You're not viewing the latest version.
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-    <span aria-label="Python property" class="objinfo-icon objinfo-icon__alias" title="Python property">P</span>
-  
-  <span class="md-ellipsis">
-    <span title="sdr.PSK.symbol_map (Python property) — The symbol map ${0, dots, M-1} mapsto mathbb{C}$.">symbol_<wbr>map</span>
-    
-  </span>
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="#" class="md-nav__link md-nav__link--active">
         
   
@@ -11051,34 +11031,6 @@ You're not viewing the latest version.
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary">
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#examples" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      Examples
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -23163,24 +23115,6 @@ You're not viewing the latest version.
   
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#examples" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      Examples
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -23200,8 +23134,9 @@ You're not viewing the latest version.
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">sdr.</span><span class="pre">PSK.</span></span><span class="sig-name descname"><span class="pre">symbol_map</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.complex128</span><span class="p"><span class="pre">]</span></span></span></dt>
 <dd><p>The symbol map <span class="math notranslate nohighlight">\(\{0, \dots, M-1\} \mapsto \mathbb{C}\)</span>.</p>
 <p>This maps decimal symbols from <span class="math notranslate nohighlight">\(0\)</span> to <span class="math notranslate nohighlight">\(M-1\)</span> to complex symbols.</p>
-<p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
-<p>See the <a class="reference internal" href="../../examples/psk/#psk"><span class="std std-ref">Phase-shift keying</span></a> example.</p>
+<blockquote>
+<div><dl>
+<dt>Examples:</dt><dd><p>See the <a class="reference internal" href="../../examples/psk/#psk"><span class="std std-ref">Phase-shift keying</span></a> example.</p>
 <p>The default Gray-coded symbols. Adjacent symbols only differ by one bit.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">psk</span> <span class="o">=</span> <span class="n">sdr</span><span class="o">.</span><span class="n">PSK</span><span class="p">(</span><span class="mi">8</span><span class="p">);</span> \
 <span class="gp">   ...: </span><span class="n">psk</span><span class="o">.</span><span class="n">symbol_map</span>
@@ -23234,6 +23169,9 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 <img alt="../../_images/sdr_psk_symbol_map_2.svg" src="../../_images/sdr_psk_symbol_map_2.svg" />
+</dd>
+</dl>
+</div></blockquote>
 </dd></dl>
 
 
