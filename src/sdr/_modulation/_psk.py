@@ -398,10 +398,12 @@ class PSK(LinearModulation):
                     Pse[i] = (
                         Q(np.sqrt(2 * esn0_linear[i]))
                         + scipy.integrate.quad(
-                            lambda u, i: 2
-                            / np.sqrt(np.pi)
-                            * np.exp(-((u - np.sqrt(esn0_linear[i])) ** 2))
-                            * Q(np.sqrt(2) * u * np.tan(np.pi / M)),
+                            lambda u, i: (
+                                2
+                                / np.sqrt(np.pi)
+                                * np.exp(-((u - np.sqrt(esn0_linear[i])) ** 2))
+                                * Q(np.sqrt(2) * u * np.tan(np.pi / M))
+                            ),
                             0,
                             np.inf,
                             args=(i,),
@@ -938,17 +940,17 @@ def Pk(M: int, esn0_linear: float, j: int) -> float:
     """
     # Equation 8.30 from Simon and Alouini
     A = scipy.integrate.quad(
-        lambda theta, j: 1
-        / (2 * np.pi)
-        * np.exp(-esn0_linear * np.sin((2 * j - 1) * np.pi / M) ** 2 / np.sin(theta) ** 2),
+        lambda theta, j: (
+            1 / (2 * np.pi) * np.exp(-esn0_linear * np.sin((2 * j - 1) * np.pi / M) ** 2 / np.sin(theta) ** 2)
+        ),
         0,
         np.pi * (1 - (2 * j - 1) / M),
         args=(j,),
     )[0]
     B = scipy.integrate.quad(
-        lambda theta, j: 1
-        / (2 * np.pi)
-        * np.exp(-esn0_linear * np.sin((2 * j + 1) * np.pi / M) ** 2 / np.sin(theta) ** 2),
+        lambda theta, j: (
+            1 / (2 * np.pi) * np.exp(-esn0_linear * np.sin((2 * j + 1) * np.pi / M) ** 2 / np.sin(theta) ** 2)
+        ),
         0,
         np.pi * (1 - (2 * j + 1) / M),
         args=(j,),

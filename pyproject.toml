@@ -112,6 +112,7 @@ ignore = [
     "PLC0415", # import-should-be-at-the-top-of-the-file
     "PLR2004", # magic-value-comparison
     "PLR0913", # too-many-arguments
+    "PLR0917", # too-many-positional-arguments
     "PLR5501", # collapsible-else-if
     "PLR0912", # too-many-branches
     "PLR0915", # too-many-statements
