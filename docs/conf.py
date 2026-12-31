@@ -32,6 +32,7 @@ setattr(builtins, "__sphinx_build__", True)
 
 import numpy
 import sphinx
+from docutils import nodes
 
 import sdr
 
@@ -557,10 +558,27 @@ def monkey_patch_numpy_typing_ndarray():
     numpy.typing.NDArray = NDArray
 
 
+def order_release_notes(app, doctree):
+    """Sort parsed sections before Sphinx collects the TOC, preserving Markdown anchors."""
+    if not re.fullmatch(r"release-notes/v\d+\.\d+", app.env.docname):
+        return
+
+    page = next(doctree.findall(nodes.section))
+    releases = [child for child in page if isinstance(child, nodes.section)]
+    releases.sort(key=lambda section: int(section[0].astext().rsplit(".", 1)[1]), reverse=True)
+    for release in releases:
+        page.remove(release)
+        page += release
+
+
 def setup(app):
+    from scripts.prepare_release import write_unreleased
+
+    write_unreleased()
     monkey_patch_parse_see_also()
     monkey_patch_numpy_typing_ndarray()
 
+    app.connect("doctree-read", order_release_notes, priority=400)
     app.connect("autodoc-skip-member", autodoc_skip_member)
     app.connect("autodoc-process-bases", autodoc_process_bases)
     app.connect("autodoc-process-signature", autodoc_process_signature)
