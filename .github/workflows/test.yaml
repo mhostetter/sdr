@@ -5,39 +5,46 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  workflow_dispatch:
   schedule:
-    # Every night at 03:00 UTC
-    - cron: '0 3 * * *'
+    # UTC: main at 03:00, develop at 04:00. Sunday runs the full matrix.
+    - cron: '0 3 * * 1-6'
+    - cron: '0 4 * * 1-6'
+    - cron: '0 3 * * 0'
+    - cron: '0 4 * * 0'
+
+run-name: >-
+  Test ${{ startsWith(github.event.schedule, '0 4 ') && 'develop' || github.head_ref || github.ref_name }}
+  (${{ endsWith(github.event.schedule, '1-6') && 'nightly' || github.event_name }})
 
 permissions:
   contents: read
 
+env:
+  # xdist parallelizes the suite across workers. Use one Numba thread per worker.
+  NUMBA_NUM_THREADS: '1'
+  # Keep related tests together to reuse session fixtures and JIT-compiled functions.
+  PYTEST_ADDOPTS: '--dist=worksteal --durations=20'
+
 jobs:
-  wait-on-wheel:
-    name: Wait for wheel
-    runs-on: ubuntu-latest
-    permissions:
-      checks: read
-    steps:
-      - name: Wait on build.yaml to build the wheel
-        uses: lewagon/wait-on-check-action@v1.3.1
-        with:
-          # When triggered on a pull request, github.sha is a temporary merge commit for the PR. The wait
-          # action must wait on the SHA of the commit that triggered the workflow, which is the HEAD of the
-          # PR branch. https://github.com/lewagon/wait-on-check-action/issues/25#issuecomment-784773361
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-          # NOTE: Fake ternary operator, see https://github.com/actions/runner/issues/409
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          check-name: 'Wheel'
-          allowed-conclusions: success
-          wait-interval: 10
+  build-wheel:
+    name: Build the wheel
+    uses: ./.github/workflows/build.yaml
+    with:
+      # Schedules originate on main. Leave checkout's event-specific defaults intact otherwise.
+      ref: ${{ startsWith(github.event.schedule, '0 4 ') && 'refs/heads/develop' || '' }}
 
   test-coverage:
     name: Coverage
-    needs: wait-on-wheel
+    permissions:
+      contents: read
+      id-token: write
+    needs: build-wheel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-wheel.outputs.sha }}
 
       - name: Set up Python 3.14
         uses: actions/setup-python@v5
@@ -52,13 +59,10 @@ jobs:
         run: python3 -m pip install --upgrade pip
 
       - name: Download wheel artifact
-        uses: dawidd6/action-download-artifact@v6
+        uses: actions/download-artifact@v4
         with:
-          workflow: build.yaml
-          workflow_conclusion: success
-          commit: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-          # NOTE: Fake ternary operator, see https://github.com/actions/runner/issues/409
-          allow_forks: true
+          name: dist
+          path: dist/
 
       # This is needed because Windows terminal cannot expand `pip install sdr-*.whl`
       - name: Get wheel file name
@@ -78,78 +82,37 @@ jobs:
         run: python3 -m pytest -n auto --cov=sdr --cov-report=xml tests/
 
       - name: Upload coverage report
-        uses: codecov/codecov-action@v4
+        # Scheduled develop runs have main's event SHA, so avoid misattributing coverage.
+        if: ${{ !startsWith(github.event.schedule, '0 4 ') }}
+        uses: codecov/codecov-action@v5
         with:
-          version: v0.7.3
+          use_oidc: true
           fail_ci_if_error: false
           verbose: true
 
-  # test-min:
-  #   name: Min
-  #   needs: wait-on-wheel
-  #   if: ${{ github.event_name == 'pull_request' }}
-  #   strategy:
-  #     matrix:
-  #       os: [ubuntu-22.04, macos-13, windows-latest]
-  #       python-version: [3.8, 3.9, '3.10', 3.11, 3.12, 3.14]
-  #     fail-fast: false
-  #   runs-on: ${{ matrix.os }}
-  #   steps:
-  #     - uses: actions/checkout@v4
-
-  #     - name: Set up Python ${{ matrix.python-version }}
-  #       uses: actions/setup-python@v5
-  #       with:
-  #         python-version: ${{ matrix.python-version }}
-  #         cache: 'pip'
-  #         cache-dependency-path: |
-  #           requirements-min.txt
-  #           requirements-test.txt
-  #           pyproject.toml
-
-  #     - name: Upgrade pip
-  #       run: python3 -m pip install --upgrade pip
-
-  #     - name: Download wheel artifact
-  #       uses: dawidd6/action-download-artifact@v6
-  #       with:
-  #         workflow: build.yaml
-  #         workflow_conclusion: success
-  #         commit: ${{github.event.pull_request.head.sha}}
-  #         allow_forks: true
-
-  #     # This is needed because Windows terminal cannot expand `pip install sdr-*.whl`
-  #     - name: Get wheel file name
-  #       uses: tj-actions/glob@v15
-  #       id: glob
-  #       with:
-  #         files: sdr-*.whl
-  #         working-directory: dist/
-
-  #     - name: Install minimum package dependencies
-  #       run: python3 -m pip install -r requirements-min.txt
-
-  #     - name: Install the dev dependencies
-  #       run: python3 -m pip install -r requirements-test.txt
-
-  #     - name: Install the `sdr` package wheel
-  #       run: python3 -m pip install dist/${{ steps.glob.outputs.paths }}
-
-  #     - name: Test with pytest
-  #       run: python3 -m pytest -n auto tests/
-
   test-latest:
     name: Latest
-    needs: wait-on-wheel
-    if: ${{ github.event_name == 'pull_request' }}
+    needs: build-wheel
+    if: ${{ github.event_name != 'push' }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: [3.8, 3.9, '3.10', 3.11, 3.12, 3.14]
+        # Nightly runs cover Linux plus the newest supported Python on macOS and Windows.
+        os: >-
+          ${{ fromJSON(endsWith(github.event.schedule, '1-6')
+            && '["ubuntu-22.04"]'
+            || '["ubuntu-22.04", "macos-15", "windows-2022"]') }}
+        include:
+          - os: macos-15
+            python-version: '3.15'
+          - os: windows-2022
+            python-version: '3.15'
+        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
       fail-fast: false
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-wheel.outputs.sha }}
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -164,12 +127,10 @@ jobs:
         run: python3 -m pip install --upgrade pip
 
       - name: Download wheel artifact
-        uses: dawidd6/action-download-artifact@v6
+        uses: actions/download-artifact@v4
         with:
-          workflow: build.yaml
-          workflow_conclusion: success
-          commit: ${{github.event.pull_request.head.sha}}
-          allow_forks: true
+          name: dist
+          path: dist/
 
       # This is needed because Windows terminal cannot expand `pip install sdr-*.whl`
       - name: Get wheel file name
