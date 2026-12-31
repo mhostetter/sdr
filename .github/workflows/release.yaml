@@ -29,15 +29,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0  # Fetch all commits and tags
-          ref: ${{ github.ref }}
 
-      - name: Construct release notes
-        run: |
-          previous=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^")
-          echo -e "\n## Commits\n" > release_notes.md
-          git log --oneline "${previous}..${GITHUB_REF_NAME}" >> release_notes.md
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Extract curated notes for the pushed tag
+        run: python scripts/prepare_release.py --github "$GITHUB_REF_NAME" > release_notes.md
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2

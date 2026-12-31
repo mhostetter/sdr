@@ -126,10 +126,15 @@ extend-select = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
+"scripts/*" = ["D"]
 "tests/*" = ["D", "D415"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.ruff.format]
+# Preserve Markdown examples, including interactive console transcripts.
+exclude = ["*.md"]
 
 [tool.pytest.ini_options]
 minversion = "6.2"
@@ -146,3 +151,19 @@ exclude_lines = [
     "raise RuntimeError",
 ]
 omit = ["*/plot/*"]
+
+[tool.towncrier]
+directory = "changes"
+filename = "docs/release-notes/unreleased.md"
+template = "docs/_templates/news.md.jinja"
+title_format = false
+issue_format = "[#{issue}](https://github.com/mhostetter/sdr/issues/{issue})"
+ignore = [".gitkeep"]
+type = [
+    { directory = "breaking", name = "Breaking changes", showcontent = true },
+    { directory = "feature", name = "Features", showcontent = true },
+    { directory = "performance", name = "Performance", showcontent = true },
+    { directory = "change", name = "Changes", showcontent = true },
+    { directory = "fix", name = "Fixes", showcontent = true },
+    { directory = "docs", name = "Documentation", showcontent = true },
+]
