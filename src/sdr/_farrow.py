@@ -75,7 +75,7 @@ class FarrowFractionalDelay:
                 y = np.poly1d(farrow.lagrange_polys[i])(mu)
                 sdr.plot.time_domain(mu, y, label=rf"$\ell_{i}(\mu)$");
             @savefig sdr_FarrowFractionalDelay_1.svg
-            plt.xlabel("Fractional sample delay, $\mu$"); \
+            plt.xlabel(r"Fractional sample delay, $\mu$"); \
             plt.title("3rd order Lagrange basis polynomials");
 
         Suppose a signal $x[n]$ is to be interpolated. The interpolated signal $y[n]$ is calculated by evaluating
