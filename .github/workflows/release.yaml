@@ -9,10 +9,13 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: Build the package
-    uses: ./.github/workflows/build.yaml
-    secrets: inherit
+  # Builds the wheel and sdist, then tests the wheel. The same artifacts are published below.
+  test:
+    name: Build and test the package
+    uses: ./.github/workflows/test.yaml
+    permissions:
+      contents: read
+      id-token: write  # Needed to upload coverage
 
   docs:
     name: Build the docs
@@ -30,29 +33,17 @@ jobs:
           fetch-depth: 0  # Fetch all commits and tags
           ref: ${{ github.ref }}
 
-      - name: Get current version
-        id: current
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      - name: Get previous version
-        id: previous
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 2 | tail -1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
       - name: Construct release notes
         run: |
-          # cp docs/release-notes/${{ steps.current.outputs.version }}.md release_notes.md
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^")
           echo -e "\n## Commits\n" > release_notes.md
-          git log --oneline ${{ steps.previous.outputs.version }}..${{ steps.current.outputs.version }} >> release_notes.md
+          git log --oneline "${previous}..${GITHUB_REF_NAME}" >> release_notes.md
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.current.outputs.version }}
-          name: sdr ${{ steps.current.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          name: sdr ${{ github.ref_name }}
           body_path: release_notes.md
           draft: true
         env:
@@ -60,7 +51,7 @@ jobs:
 
   publish:
     name: Publish on PyPI
-    needs: [build, release]
+    needs: [test, release]
     runs-on: ubuntu-latest
     steps:
       - name: Download build artifacts
