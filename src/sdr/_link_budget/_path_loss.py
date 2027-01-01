@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 import numpy.typing as npt
 import scipy.constants
+from typing_extensions import Literal
 
 from .._conversion import db
 from .._helper import convert_output, export, verify_arraylike
@@ -121,3 +122,158 @@ def free_space_path_loss(
     loss = db((4 * np.pi * distance * freq / scipy.constants.speed_of_light) ** 2)
 
     return convert_output(loss)
+
+
+@export
+def umi_path_loss(
+    distance: npt.ArrayLike,
+    freq: npt.ArrayLike,
+    los: npt.ArrayLike = True,
+    terminal_height: npt.ArrayLike = 1.5,
+) -> npt.NDArray[np.float64]:
+    r"""
+    Calculates the 3GPP urban microcell (UMi) street canyon path loss in dB.
+
+    Arguments:
+        distance: The horizontal distance $10 \le d_{2D} \le 5000$ in meters between the base station and terminal.
+        freq: The carrier frequency in Hz, strictly between 0.5 GHz and 100 GHz.
+        los: `True` for line of sight (LOS) or `False` for non-line of sight (NLOS).
+        terminal_height: The terminal antenna height $1.5 \le h_{UT} \le 22.5$ in meters.
+
+    Returns:
+        The basic outdoor path loss in dB, excluding shadow fading. The inputs are broadcast together.
+
+    Notes:
+        The base station antenna height is 10 m and the effective environment height is 1 m. The horizontal
+        distance determines which side of the LOS breakpoint applies, while the loss depends on the 3-D distance
+        $d_{3D} = \sqrt{d_{2D}^2 + (h_{BS} - h_{UT})^2}$. The NLOS loss is at least the LOS loss.
+
+    References:
+        - `3GPP TR 38.901 V19.2.0, Table 7.4.1-1, UMi - Street Canyon.
+          <https://www.etsi.org/deliver/etsi_tr/138900_138999/138901/19.02.00_60/tr_138901v190200p.pdf>`_
+
+    Examples:
+        Compare LOS and NLOS losses for a 100 m street canyon link at 28 GHz.
+
+        .. ipython:: python
+
+            sdr.umi_path_loss(100, 28e9, los=[True, False])
+
+    Group:
+        link-budget-path-losses
+    """
+    return _urban_path_loss("UMi", distance, freq, los, terminal_height)
+
+
+@export
+def uma_path_loss(
+    distance: npt.ArrayLike,
+    freq: npt.ArrayLike,
+    los: npt.ArrayLike = True,
+    terminal_height: npt.ArrayLike = 1.5,
+    environment_height: npt.ArrayLike | None = None,
+) -> npt.NDArray[np.float64]:
+    r"""
+    Calculates the 3GPP urban macrocell (UMa) path loss in dB.
+
+    Arguments:
+        distance: The horizontal distance $10 \le d_{2D} \le 5000$ in meters between the base station and terminal.
+        freq: The carrier frequency in Hz, strictly between 0.5 GHz and 100 GHz.
+        los: `True` for line of sight (LOS) or `False` for non-line of sight (NLOS).
+        terminal_height: The terminal antenna height $1.5 \le h_{UT} \le 22.5$ in meters.
+        environment_height: The effective environment height $h_E$ in meters. Defaults to 1 m when
+            $d_{2D} \le 18$ m or $h_{UT} \le 13$ m. Otherwise, specify a realization for each link.
+
+    Returns:
+        The basic outdoor path loss in dB, excluding shadow fading. The inputs are broadcast together.
+
+    Notes:
+        The base station antenna height is 25 m. As in :func:`sdr.umi_path_loss`, the LOS breakpoint applies
+        to the horizontal distance and the LOS loss is a lower bound on the NLOS loss.
+
+        Note 1 of the table specifies a random $h_E$ per link: 1 m with probability $1/(1+C(d_{2D},h_{UT}))$,
+        otherwise a uniform draw from $12, 15, 18, \ldots$ m up to $h_{UT}-1.5$ m. This function does not
+        sample $h_E$. It uses the supplied value to compute the breakpoint, not the physical 3-D distance.
+
+    References:
+        - `3GPP TR 38.901 V19.2.0, Table 7.4.1-1, UMa.
+          <https://www.etsi.org/deliver/etsi_tr/138900_138999/138901/19.02.00_60/tr_138901v190200p.pdf>`_
+
+    Examples:
+        Compute LOS losses at 3.5 GHz for a terminal at street level and one on an upper floor.
+
+        .. ipython:: python
+
+            sdr.uma_path_loss(1000, 3.5e9)
+            sdr.uma_path_loss(1000, 3.5e9, terminal_height=16.5, environment_height=15)
+
+    Group:
+        link-budget-path-losses
+    """
+    return _urban_path_loss("UMa", distance, freq, los, terminal_height, environment_height)
+
+
+def _urban_path_loss(
+    scenario: Literal["UMi", "UMa"],
+    distance: npt.ArrayLike,
+    freq: npt.ArrayLike,
+    los: npt.ArrayLike,
+    terminal_height: npt.ArrayLike,
+    environment_height: npt.ArrayLike | None = None,
+) -> npt.NDArray[np.float64]:
+    distance = verify_arraylike(distance, float=True, inclusive_min=10, inclusive_max=5000).astype(float, copy=False)
+    # Compare in double precision since 100 GHz is not exactly representable in float32.
+    freq = verify_arraylike(freq, float=True).astype(float, copy=False)
+    verify_arraylike(freq, exclusive_min=0.5e9, exclusive_max=100e9)
+    terminal_height = verify_arraylike(terminal_height, float=True, inclusive_min=1.5, inclusive_max=22.5)
+    if np.any(np.isnan(distance)) or np.any(np.isnan(freq)) or np.any(np.isnan(terminal_height)):
+        raise ValueError("Distance, frequency, and terminal height must be finite.")
+    los = verify_arraylike(los)
+    if los.dtype != np.bool_:
+        raise TypeError("Argument 'los' must be boolean.")
+
+    h_ut = terminal_height.astype(float, copy=False)
+    if scenario == "UMi":
+        h_bs = 10.0
+        h_e = 1.0
+    else:
+        h_bs = 25.0
+        h_e = _uma_environment_height(distance, h_ut, environment_height)
+
+    # Table 7.4.1-1, Notes 1 and 6: the breakpoint uses Hz and c = 3e8 m/s, the losses use GHz.
+    d_bp = 4 * (h_bs - h_e) * (h_ut - h_e) * freq / 3e8
+    log_d = np.log10(np.hypot(distance, h_bs - h_ut))
+    log_f = np.log10(freq / 1e9)
+    correction = np.log10(d_bp**2 + (h_bs - h_ut) ** 2)
+
+    if scenario == "UMi":
+        pl_1 = 32.4 + 21 * log_d + 20 * log_f
+        pl_2 = 32.4 + 40 * log_d + 20 * log_f - 9.5 * correction
+        pl_nlos = 35.3 * log_d + 22.4 + 21.3 * log_f - 0.3 * (h_ut - 1.5)
+    else:
+        pl_1 = 28.0 + 22 * log_d + 20 * log_f
+        pl_2 = 28.0 + 40 * log_d + 20 * log_f - 9 * correction
+        pl_nlos = 13.54 + 39.08 * log_d + 20 * log_f - 0.6 * (h_ut - 1.5)
+
+    pl_los = np.where(distance <= d_bp, pl_1, pl_2)
+    loss = np.where(los, pl_los, np.maximum(pl_los, pl_nlos))
+    return convert_output(loss)
+
+
+def _uma_environment_height(
+    distance: npt.NDArray,
+    terminal_height: npt.NDArray,
+    environment_height: npt.ArrayLike | None,
+) -> float | npt.NDArray:
+    # C(d_2D, h_UT) in Note 1 is nonzero only when both thresholds are exceeded.
+    variable = (distance > 18) & (terminal_height > 13)
+    if environment_height is None:
+        if np.any(variable):
+            raise ValueError("Specify 'environment_height' for UMa links beyond 18 m with a terminal above 13 m.")
+        return 1.0
+
+    environment_height = verify_arraylike(environment_height, float=True)
+    elevated = np.isin(environment_height, [12, 15, 18, 21]) & (environment_height <= terminal_height - 1.5)
+    if np.any((environment_height != 1) & ~(variable & elevated)):
+        raise ValueError("Argument 'environment_height' must be 1 m or a valid UMa height for each link.")
+    return environment_height.astype(float, copy=False)
