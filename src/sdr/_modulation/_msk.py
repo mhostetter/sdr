@@ -4,10 +4,11 @@ A module containing classes for minimum-shift keying (MSK) modulations.
 
 from __future__ import annotations
 
+import numpy as np
 import numpy.typing as npt
 from typing_extensions import Literal
 
-from .._helper import export, verify_scalar
+from .._helper import export, verify_bool, verify_scalar
 from ._psk import OQPSK
 from ._pulse_shapes import half_sine
 
@@ -138,6 +139,9 @@ class MSK(OQPSK):
         phase_offset: float = 45,
         symbol_labels: Literal["bin", "gray"] | npt.ArrayLike = "gray",
         sps: int = 8,
+        *,
+        precoding: bool = False,
+        symbol_offset: int = 0,
     ):
         r"""
         Creates a new MSK object.
@@ -154,11 +158,25 @@ class MSK(OQPSK):
 
             sps: The number of samples per symbol $f_s / f_{sym}$.
 
+            precoding: Preserve the MSB-first bit order of :func:`sdr.pack` in the MSK phase trajectory.
+                Requires Gray labels and a 45-degree offset. With $d_i = 2b_i - 1$, consecutive pulse
+                peaks are separated by a phase change of $d_{i-1} d_i \pi/2$. The high bit controls I
+                and the low bit controls Q half a symbol later. Both polarities alternate each symbol.
+                At symbol zero the first I peak has phase zero for a high bit of 0 and $\pi$ for 1.
+            symbol_offset: Zero-based index of the first two-bit symbol for precoding. Each call starts
+                at this index. For successive blocks, count preceding symbols and overlap-add the
+                half-symbol pulse tails. No state is carried between calls.
+
         See Also:
             sdr.half_sine
         """
         verify_scalar(phase_offset, float=True)
         verify_scalar(sps, int=True, positive=True, even=True)
+
+        verify_bool(precoding)
+        verify_scalar(symbol_offset, int=True, non_negative=True)
+        self._precoding = precoding
+        self._symbol_offset = int(symbol_offset)
 
         pulse_shape = half_sine(sps)
 
@@ -168,3 +186,26 @@ class MSK(OQPSK):
             sps=sps,
             pulse_shape=pulse_shape,
         )
+
+        if precoding and (phase_offset % 360 != 45 or not np.array_equal(self._symbol_labels, [0, 1, 3, 2])):
+            raise ValueError("MSK precoding requires Gray labels and a 45-degree phase offset.")
+
+    def _precode(self, s: npt.NDArray[np.int_]) -> npt.NDArray[np.int_]:
+        # Gray OQPSK puts the low bit on I, which peaks first. Swap the bits for MSB-first input.
+        coded = np.array([0, 2, 1, 3])[s.ravel()]
+        # Invert both branches on odd symbols. Swapping and complementing commute and are self-inverse.
+        first_odd = 1 - self._symbol_offset % 2
+        coded[first_odd::2] ^= 3
+        return coded
+
+    def _map_symbols(self, s: npt.NDArray[np.int_]) -> npt.NDArray[np.complex128]:
+        return super()._map_symbols(self._precode(s) if self._precoding else s)
+
+    def _decide_symbols(
+        self, a_tilde: npt.NDArray[np.complex128]
+    ) -> tuple[npt.NDArray[np.int_], npt.NDArray[np.complex128]]:
+        s_hat, a_hat = super()._decide_symbols(a_tilde)
+        if self._precoding:
+            s_hat = self._precode(s_hat)
+            a_hat = self.symbol_map[s_hat]
+        return s_hat, a_hat
